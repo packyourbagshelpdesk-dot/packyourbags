@@ -37,7 +37,9 @@ router.get("/signup", (req, res) => {
 router.post("/signup", async (req, res) => {
   try {
     const { username, email, password } = req.body;
-    const safeUsername = username?.trim() || email.split("@")[0];
+
+    const baseUsername = username?.trim() || email.split("@")[0];
+    const safeUsername = `${baseUsername}_${Date.now().toString().slice(-4)}`;
 
     if (!emailRegex.test(email)) {
       req.flash("error", "Enter a valid email address");
@@ -73,12 +75,20 @@ router.post("/signup", async (req, res) => {
     res.redirect("/verify-email");
 
   } catch (err) {
+    console.error("❌ SIGNUP ERROR:", err);
+
     if (err.code === 11000) {
-      req.flash("error", "Email or username already registered");
+      const field = Object.keys(err.keyPattern)[0];
+      req.flash("error", `${field} already registered`);
       return res.redirect("/signup");
     }
-    console.error(err);
-    req.flash("error", "Signup failed");
+
+    if (err.name === "ValidationError") {
+      req.flash("error", err.message);
+      return res.redirect("/signup");
+    }
+
+    req.flash("error", "Signup failed. Please try again.");
     res.redirect("/signup");
   }
 });
