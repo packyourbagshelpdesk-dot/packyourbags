@@ -1,0 +1,100 @@
+<div class="container mt-5">
+
+  <!-- ================= PROFILE HEADER ================= -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex align-items-center gap-4">
+
+      <!-- Avatar -->
+      <img
+        src="/images/avatars/<%= user.avatar %>.png"
+        class="rounded-circle border"
+        width="96"
+        height="96"
+        alt="avatar"
+      />
+
+      <!-- User Info -->
+      <div class="flex-grow-1">
+        <h4 class="fw-bold mb-1">
+          <%= user.displayName || user.username || "User" %>
+        </h4>
+
+        <div class="text-muted mb-2 d-flex align-items-center gap-2">
+          <span><%= user.email %></span>
+
+          <% if (user.isVerified) { %>
+            <span class="badge bg-success">Verified</span>
+          <% } else { %>
+            <span class="badge bg-warning text-dark">Not Verified</span>
+          <% } %>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="/profile/edit" class="btn btn-outline-primary btn-sm">
+            Edit Profile
+          </a>
+
+          <a href="/profile/security" class="btn btn-outline-secondary btn-sm">
+            Account Security
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= TRIPS SECTION ================= -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-semibold mb-0">Your Trips</h5>
+    <span class="text-muted small">
+      <%= trips.length %> total
+    </span>
+  </div>
+
+  <% if (!trips || trips.length === 0) { %>
+
+    <!-- EMPTY STATE -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body text-center py-5">
+        <p class="text-muted mb-3">
+          You haven’t created any trips yet.
+        </p>
+        <a href="/trips/new" class="btn btn-primary">
+          Create your first trip
+        </a>
+      </div>
+    </div>
+
+  <% } else { %>
+
+    <!-- TRIP LIST -->
+    <div class="list-group shadow-sm">
+
+      <% trips.forEach(trip => { %>
+        <a
+          href="/trips/<%= trip._id %>"
+          class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3"
+        >
+
+          <div>
+            <div class="fw-semibold">
+              <%= trip.tripName %>
+            </div>
+
+            <div class="text-muted small">
+              <%= trip.location || "No location specified" %>
+            </div>
+          </div>
+
+          <span class="badge bg-primary rounded-pill">
+            <%= trip.items.length %> items
+          </span>
+
+        </a>
+      <% }) %>
+
+    </div>
+
+  <% } %>
+
+</div>

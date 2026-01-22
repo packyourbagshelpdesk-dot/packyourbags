@@ -1,0 +1,185 @@
+<div class="container mt-5">
+
+  <!-- PAGE HEADER -->
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">Edit Trip</h2>
+    <p class="text-muted mb-0">
+      Update your trip details and packing items
+    </p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card shadow-sm border-0 p-4">
+
+    <form
+      method="POST"
+      action="/trips/<%= trip._id %>?_method=PUT"
+      class="needs-validation"
+      novalidate
+    >
+
+      <!-- ================= BASIC DETAILS ================= -->
+      <h5 class="mb-3 fw-semibold">Trip Details</h5>
+
+      <!-- Trip Name -->
+      <div class="mb-3">
+        <label class="form-label">Trip Name</label>
+        <input
+          type="text"
+          name="trip[tripName]"
+          value="<%= trip.tripName %>"
+          class="form-control"
+          required
+          pattern="^[A-Za-z\s]{3,}$"
+        >
+        <div class="invalid-feedback">
+          Trip name must contain only letters and be at least 3 characters.
+        </div>
+      </div>
+
+      <!-- Trip Type -->
+      <div class="mb-3">
+        <label class="form-label">Trip Type</label>
+        <select
+          name="trip[tripType]"
+          class="form-select"
+          required
+        >
+          <option value="one-time" <%= trip.tripType === "one-time" ? "selected" : "" %>>
+            One-time
+          </option>
+          <option value="weekly" <%= trip.tripType === "weekly" ? "selected" : "" %>>
+            Weekly
+          </option>
+          <option value="monthly" <%= trip.tripType === "monthly" ? "selected" : "" %>>
+            Monthly
+          </option>
+          <option value="yearly" <%= trip.tripType === "yearly" ? "selected" : "" %>>
+            Yearly
+          </option>
+        </select>
+        <div class="invalid-feedback">
+          Please select a trip type.
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="mb-4">
+        <label class="form-label">Location</label>
+        <input
+          type="text"
+          name="trip[location]"
+          value="<%= trip.location || '' %>"
+          class="form-control"
+          placeholder="e.g. Goa, India"
+          required
+          pattern="^[A-Za-z\s,]{3,}$"
+        >
+        <div class="invalid-feedback">
+          Location should contain only letters and commas.
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <!-- ================= DATES ================= -->
+      <h5 class="mb-3 fw-semibold">Travel Dates</h5>
+
+      <div class="row">
+        <!-- Start Date -->
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Start Date</label>
+          <input
+            type="date"
+            name="trip[startDate]"
+            value="<%= trip.startDate ? trip.startDate.toISOString().split('T')[0] : '' %>"
+            class="form-control"
+            required
+          >
+          <div class="invalid-feedback">
+            Please select a start date.
+          </div>
+        </div>
+
+        <!-- End Date -->
+        <div class="col-md-6 mb-3">
+          <label class="form-label">End Date</label>
+          <input
+            type="date"
+            name="trip[endDate]"
+            value="<%= trip.endDate ? trip.endDate.toISOString().split('T')[0] : '' %>"
+            class="form-control"
+            required
+          >
+          <div class="invalid-feedback">
+            Please select an end date.
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <!-- ================= ITEMS ================= -->
+      <h5 class="mb-3 fw-semibold">Packing Items</h5>
+
+      <div class="mb-4">
+        <label class="form-label">Items (comma separated)</label>
+        <input
+          type="text"
+          name="trip[items]"
+          value="<%= trip.items ? trip.items.map(i => i.name).join(', ') : '' %>"
+          class="form-control"
+          placeholder="Shirts, Charger, Shoes"
+        >
+        <small class="text-muted">
+          These will be converted into individual checklist items
+        </small>
+      </div>
+
+      <!-- ================= ACTIONS ================= -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/trips/<%= trip._id %>" class="btn btn-outline-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          Save Changes
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- ================= VALIDATION SCRIPT (UNCHANGED LOGIC) ================= -->
+<script>
+  (() => {
+    'use strict';
+
+    const form = document.querySelector('.needs-validation');
+    const inputs = form.querySelectorAll('input, select');
+
+    inputs.forEach(input => {
+      input.addEventListener('blur', () => {
+        if (!input.checkValidity()) {
+          input.classList.add('is-invalid');
+          input.classList.remove('is-valid');
+        } else {
+          input.classList.remove('is-invalid');
+          input.classList.add('is-valid');
+        }
+      });
+
+      input.addEventListener('change', () => {
+        input.dispatchEvent(new Event('blur'));
+      });
+    });
+
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    });
+  })();
+</script>

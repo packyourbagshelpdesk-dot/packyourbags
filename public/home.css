@@ -1,0 +1,118 @@
+/* ===============================
+   HOME / DASHBOARD STYLES
+   =============================== */
+
+/* ---------- Dashboard Cards ---------- */
+.dashboard-card {
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+/* ---------- Template Cards ---------- */
+.template-card {
+  display: block;
+  border-radius: 16px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.template-card .card {
+  border-radius: 16px;
+}
+
+.template-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Template Icon */
+.template-icon {
+  font-size: 2.8rem;
+  transition: transform 0.2s ease;
+}
+
+.template-card:hover .template-icon {
+  transform: scale(1.1);
+}
+
+/* ---------- Section Titles ---------- */
+.home-section-title {
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* ---------- Trip Cards ---------- */
+.home-trip-card {
+  border-radius: 16px;
+  background-color: #ffffff;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-trip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+/* ---------- Weather Card ---------- */
+.weather-temp {
+  font-size: 2.6rem;
+  font-weight: 600;
+}
+
+.weather-description {
+  text-transform: capitalize;
+}
+
+/* ---------- Overview Numbers ---------- */
+.dashboard-metric h2 {
+  font-size: 2.3rem;
+  font-weight: 700;
+}
+
+.dashboard-metric small {
+  color: #6c757d;
+}
+
+/* ---------- Buttons ---------- */
+.dashboard-action-btn {
+  border-radius: 22px;
+  font-weight: 500;
+}
+
+/* ---------- Utility ---------- */
+.text-muted-small {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .template-card {
+    padding: 16px 10px;
+  }
+
+  .template-icon {
+    font-size: 2.3rem;
+  }
+
+  .weather-temp {
+    font-size: 2rem;
+  }
+
+  .dashboard-metric h2 {
+    font-size: 1.8rem;
+  }
+}
+
+.overview-title {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}

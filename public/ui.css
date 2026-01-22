@@ -1,0 +1,405 @@
+/* =========================
+   GLOBAL UI POLISH
+========================= */
+
+body {
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  min-height: 100vh;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* =========================
+   AUTH CARD (LOGIN / SIGNUP)
+========================= */
+
+.card {
+  border-radius: 16px;
+  border: none;
+  background: #ffffff;
+}
+
+.card h2 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.card p {
+  font-size: 0.95rem;
+}
+
+/* =========================
+   FORM INPUTS
+========================= */
+
+.form-control {
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+.form-control:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.15);
+}
+
+/* =========================
+   PRIMARY BUTTON
+========================= */
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border: none;
+  height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+}
+
+/* =========================
+   GOOGLE BUTTON
+========================= */
+
+.btn-outline-dark {
+  height: 48px;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid #e5e7eb;
+}
+
+.btn-outline-dark:hover {
+  background: #f9fafb;
+}
+
+/* =========================
+   LINKS
+========================= */
+
+a {
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   DIVIDER
+========================= */
+
+.text-muted {
+  color: #6b7280 !important;
+}
+
+/* =========================
+   FLASH MESSAGES
+========================= */
+
+.alert {
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+/* =========================
+   RESPONSIVE TWEAKS
+========================= */
+
+@media (max-width: 576px) {
+  .card {
+    padding: 1.5rem !important;
+  }
+}
+
+/* Auth Cards (Login / Signup / Forgot / Reset) */
+.auth-card {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+}
+
+.auth-card h2 {
+  letter-spacing: -0.3px;
+}
+
+.auth-card .form-control {
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.auth-card .btn-primary {
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.auth-card a {
+  color: #0d6efd;
+}
+
+.auth-card a:hover {
+  text-decoration: underline;
+}
+
+.dashboard-card {
+  border-radius: 18px;
+  border: none;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 45px rgba(0,0,0,0.10);
+}
+
+.template-icon {
+  font-size: 2.6rem;
+}
+
+.tracking-wide {
+  letter-spacing: 0.08em;
+}
+
+body {
+  background: #f8fafc;
+}
+
+.trip-card {
+  border-radius: 18px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+}
+
+.trip-card .progress {
+  height: 8px;
+  border-radius: 6px;
+}
+
+.trip-card .progress-bar {
+  border-radius: 6px;
+}
+
+.status-badge {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  min-width: 80px;
+  text-align: center;
+  font-weight: 500;
+}
+
+
+.card {
+  border-radius: 18px;
+}
+
+hr {
+  opacity: 0.08;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+input.form-control,
+select.form-select {
+  border-radius: 10px;
+}
+
+button.btn {
+  border-radius: 10px;
+}
+
+.card {
+  border-radius: 18px;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+input.form-control,
+select.form-select {
+  border-radius: 10px;
+}
+
+hr {
+  opacity: 0.08;
+}
+
+.form-check {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.form-check:hover {
+  background: rgba(0,0,0,0.03);
+}
+
+.list-group-item {
+  transition: background 0.15s ease;
+}
+
+.list-group-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.badge {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.progress {
+  border-radius: 10px;
+}
+
+.list-group-item {
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.list-group-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+  transform: translateY(-1px);
+}
+
+.card {
+  border-radius: 16px;
+}
+
+.badge {
+  font-weight: 500;
+}
+
+.card {
+  border-radius: 18px;
+}
+
+.avatar-label {
+  cursor: pointer;
+  position: relative;
+}
+
+.avatar-label input {
+  display: none;
+}
+
+.avatar-option {
+  border: 2px solid #e0e0e0;
+  padding: 3px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border 0.15s ease;
+}
+
+.avatar-label input:checked + .avatar-option {
+  border: 3px solid #0d6efd;
+  box-shadow: 0 0 0 4px rgba(13,110,253,0.15);
+}
+
+.avatar-option:hover {
+  transform: scale(1.06);
+}
+
+.card {
+  border-radius: 18px;
+}
+
+.list-group-item {
+  transition: background 0.15s ease;
+}
+
+.list-group-item:hover {
+  background: #f8f9fa;
+}
+
+input.form-control {
+  border-radius: 12px;
+}
+
+button.btn {
+  border-radius: 12px;
+}
+
+/* NAVBAR BRAND */
+.brand-text {
+  letter-spacing: 0.4px;
+}
+
+/* NAV LINKS */
+.navbar .nav-link {
+  font-weight: 500;
+  color: #444;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+.navbar .nav-link:hover {
+  background: #f1f3f5;
+}
+
+/* DROPDOWN */
+.dropdown-menu {
+  border-radius: 14px;
+}
+
+.dropdown-item {
+  padding: 10px 16px;
+  font-weight: 500;
+}
+
+.dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.flash-alert {
+  border-radius: 14px;
+  font-weight: 500;
+  animation: slideFade 0.35s ease-out;
+}
+
+@keyframes slideFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer-link {
+  color: #6c757d;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.footer-link:hover {
+  color: #0d6efd;
+  text-decoration: underline;
+}
+
+.social-icon {
+  color: #6c757d;
+  font-size: 1.1rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.social-icon:hover {
+  color: #0d6efd;
+  transform: translateY(-2px);
+}
+

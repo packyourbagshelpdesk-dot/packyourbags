@@ -1,0 +1,78 @@
+<div class="container mt-5 col-md-7 col-lg-6">
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4 p-md-5">
+
+      <!-- HEADER -->
+      <div class="mb-4 text-center">
+        <h4 class="fw-bold mb-1">Edit Profile</h4>
+        <p class="text-muted small">
+          Update how your profile appears across Pack Your Bags
+        </p>
+      </div>
+
+      <form method="POST" action="/profile?_method=PUT">
+
+        <!-- DISPLAY NAME -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Display Name</label>
+          <input
+            type="text"
+            name="displayName"
+            class="form-control"
+            value="<%= user.displayName || user.username %>"
+            placeholder="Enter your name"
+          />
+        </div>
+
+        <!-- AVATAR SELECTION -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold mb-3">
+            Profile Avatar
+          </label>
+
+          <div class="d-flex gap-3 flex-wrap justify-content-center justify-content-md-start">
+            <% const avatars = ["avatar1","avatar2","avatar3","avatar4","avatar5"]; %>
+
+            <% avatars.forEach(a => { %>
+              <label class="avatar-label">
+                <input
+                  type="radio"
+                  name="avatar"
+                  value="<%= a %>"
+                  <%= user.avatar === a ? "checked" : "" %>
+                />
+
+                <img
+                  src="/images/avatars/<%= a %>.png"
+                  alt="<%= a %>"
+                  class="rounded-circle avatar-option"
+                  width="84"
+                  height="84"
+                />
+              </label>
+            <% }) %>
+          </div>
+
+          <small class="text-muted d-block mt-2">
+            Choose an avatar that represents you
+          </small>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <a href="/profile" class="btn btn-outline-secondary">
+            Cancel
+          </a>
+
+          <button class="btn btn-primary px-4">
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

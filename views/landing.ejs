@@ -1,0 +1,56 @@
+<div class="container mt-5">
+
+  <!-- HERO SECTION -->
+  <div class="text-center mb-5">
+    <h1 class="display-4 fw-bold">Pack Your Bags ✈️</h1>
+    <p class="lead text-muted mt-3">
+      Plan trips, manage packing lists, and travel stress-free.
+    </p>
+
+    <% if (!currentUser) { %>
+      <div class="mt-4">
+        <a href="/signup" class="btn btn-primary btn-lg me-2">
+          Get Started
+        </a>
+        <a href="/login" class="btn btn-outline-secondary btn-lg">
+          Login
+        </a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="row text-center">
+    <div class="col-md-4">
+      <h4>🧳 Smart Packing</h4>
+      <p class="text-muted">
+        Keep track of everything you need for every trip.
+      </p>
+    </div>
+
+    <div class="col-md-4">
+      <h4>📅 Trip Planning</h4>
+      <p class="text-muted">
+        Organize trips by dates, type, and frequency.
+      </p>
+    </div>
+
+    <div class="col-md-4">
+      <h4>🔒 Private & Secure</h4>
+      <p class="text-muted">
+        Your trips and inventory are visible only to you.
+      </p>
+    </div>
+  </div>
+
+  <!-- CALL TO ACTION -->
+  <% if (!currentUser) { %>
+    <div class="text-center mt-5">
+      <h5 class="mb-3">Ready to plan your next trip?</h5>
+      <a href="/signup" class="btn btn-success btn-lg">
+        Create Free Account
+      </a>
+    </div>
+  <% } %>
+
+</div>

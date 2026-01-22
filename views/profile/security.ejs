@@ -1,0 +1,87 @@
+<div class="container mt-5 col-lg-7">
+
+  <div class="card shadow-sm p-4">
+
+    <h3 class="mb-4 text-center">Account Security</h3>
+
+    <!-- ================= ACCOUNT INFO ================= -->
+    <div class="mb-4">
+      <h6 class="text-uppercase text-muted mb-2">Account Information</h6>
+
+      <ul class="list-group">
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>Email</span>
+          <strong><%= user.email %></strong>
+        </li>
+
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>Authentication Method</span>
+          <span class="badge bg-info text-dark">
+            <%= user.authProvider === "google" ? "Google Login" : "Email & Password" %>
+          </span>
+        </li>
+
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>Email Verification</span>
+          <% if (user.isVerified) { %>
+            <span class="badge bg-success">Verified</span>
+          <% } else { %>
+            <span class="badge bg-warning text-dark">Not Verified</span>
+          <% } %>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ================= PASSWORD ================= -->
+    <div class="mb-4">
+      <h6 class="text-uppercase text-muted mb-2">Password</h6>
+
+      <% if (user.authProvider === "local") { %>
+        <p class="text-muted small">
+          You can reset your password if you feel your account is compromised.
+        </p>
+
+        <a href="/forgot-password" class="btn btn-outline-primary btn-sm">
+          Change / Reset Password
+        </a>
+      <% } else { %>
+        <p class="text-muted small">
+          You signed up using Google. Passwords are managed by Google.
+        </p>
+      <% } %>
+    </div>
+
+    <!-- ================= EMAIL VERIFICATION ================= -->
+    <% if (!user.isVerified && user.authProvider === "local") { %>
+      <div class="mb-4">
+        <h6 class="text-uppercase text-muted mb-2">Email Verification</h6>
+
+        <p class="text-muted small">
+          Your email is not verified. Verify to secure your account.
+        </p>
+
+        <form method="POST" action="/resend-verification">
+          <input type="hidden" name="email" value="<%= user.email %>">
+          <button class="btn btn-outline-warning btn-sm">
+            Resend Verification Code
+          </button>
+        </form>
+      </div>
+    <% } %>
+
+    <!-- ================= SECURITY NOTICE ================= -->
+    <div class="alert alert-light border small mt-4">
+      <strong>Security Tip:</strong>
+      Never share your verification codes or password with anyone.
+      Pack Your Bags will never ask for your password via email.
+    </div>
+
+    <!-- ================= ACTIONS ================= -->
+    <div class="d-flex justify-content-between mt-4">
+      <a href="/profile" class="btn btn-outline-secondary">
+        ← Back to Profile
+      </a>
+    </div>
+
+  </div>
+</div>

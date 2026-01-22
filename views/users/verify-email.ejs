@@ -1,0 +1,44 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+
+      <div class="card auth-card p-4 text-center">
+        <h2 class="fw-semibold mb-2">Verify your email</h2>
+        <p class="text-muted mb-4">
+          We’ve sent a 6-digit code to your email address.
+        </p>
+
+        <form method="POST" action="/verify-email" novalidate>
+
+          <input
+            name="code"
+            class="form-control form-control-lg text-center mb-3"
+            placeholder="••••••"
+            inputmode="numeric"
+            maxlength="6"
+            required
+          >
+
+          <button class="btn btn-primary btn-lg w-100">
+            Verify & Continue
+          </button>
+        </form>
+
+        <!-- RESEND -->
+        <form action="/resend-verification" method="POST" class="mt-3">
+          <input type="hidden" name="email" value="<%= currentUser?.email %>">
+          <button class="btn btn-link btn-sm text-decoration-none">
+            Didn’t receive the code? Resend
+          </button>
+        </form>
+
+        <div class="mt-3">
+          <a href="/login" class="small text-muted text-decoration-none">
+            Back to login
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

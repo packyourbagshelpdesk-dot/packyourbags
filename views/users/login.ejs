@@ -1,0 +1,86 @@
+<div class="container mt-5 ui-auth-container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+
+      <div class="card shadow-sm p-4 ui-card-auth">
+
+        <!-- LOGO / BRAND -->
+        <div class="text-center mb-3">
+          <h2 class="ui-brand">Pack Your Bags</h2>
+        </div>
+
+        <h3 class="mb-2 text-center ui-title">
+          Welcome back 👋
+        </h3>
+
+        <p class="text-muted text-center mb-4 ui-subtitle">
+          Log in to manage your trips effortlessly
+        </p>
+
+        <!-- 🔐 LOCAL LOGIN -->
+        <form action="/login" method="POST" novalidate class="ui-form">
+
+          <!-- Identifier -->
+          <div class="mb-3">
+            <label class="form-label ui-label">Username or Email</label>
+            <input
+              name="identifier"
+              class="form-control ui-input"
+              required
+              autocomplete="username"
+              placeholder="you@example.com"
+            >
+          </div>
+
+          <!-- Password -->
+          <div class="mb-2">
+            <label class="form-label ui-label">Password</label>
+            <input
+              type="password"
+              name="password"
+              class="form-control ui-input"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+            >
+          </div>
+
+          <!-- 🔁 FORGOT PASSWORD -->
+          <div class="text-end mb-3">
+            <a href="/forgot-password" class="ui-link small">
+              Forgot password?
+            </a>
+          </div>
+
+          <button class="btn btn-primary w-100 ui-btn-primary mb-3">
+            Login
+          </button>
+        </form>
+
+        <!-- DIVIDER -->
+        <div class="ui-divider my-4">
+          <span>OR</span>
+        </div>
+
+        <!-- 🔵 GOOGLE LOGIN -->
+        <a
+          href="/auth/google"
+          class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 ui-btn-google"
+        >
+          <i class="fa-brands fa-google"></i>
+          Continue with Google
+        </a>
+
+        <!-- SIGNUP LINK -->
+        <p class="text-center mt-4 mb-0 ui-footer-text">
+          Don’t have an account?
+          <a href="/signup" class="ui-link fw-semibold">
+            Create one
+          </a>
+        </p>
+
+      </div>
+
+    </div>
+  </div>
+</div>

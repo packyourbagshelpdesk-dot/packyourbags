@@ -1,0 +1,83 @@
+<div class="container mt-5 col-lg-7">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Inventory</h3>
+      <p class="text-muted mb-0">
+        Items you commonly pack for trips
+      </p>
+    </div>
+  </div>
+
+  <!-- ADD ITEM CARD -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+
+      <form method="POST" action="/inventory">
+        <label class="form-label fw-semibold mb-2">
+          Add new item
+        </label>
+
+        <div class="input-group">
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            placeholder="e.g. Passport, Charger, Shoes"
+            required
+          >
+          <button class="btn btn-success px-4">
+            Add
+          </button>
+        </div>
+
+        <small class="text-muted d-block mt-2">
+          These items will appear when creating new trips
+        </small>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- INVENTORY LIST -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+
+      <% if (items.length === 0) { %>
+        <p class="text-muted text-center my-4">
+          No inventory items yet.
+        </p>
+      <% } else { %>
+        <ul class="list-group list-group-flush">
+          <% items.forEach(item => { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-4 py-3">
+
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-check-circle text-success opacity-75"></i>
+                <span class="fw-medium">
+                  <%= item.name %>
+                </span>
+              </div>
+
+              <form
+                method="POST"
+                action="/inventory/<%= item._id %>?_method=DELETE"
+              >
+                <button
+                  class="btn btn-sm btn-outline-danger"
+                  title="Remove item"
+                >
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+    </div>
+  </div>
+
+</div>

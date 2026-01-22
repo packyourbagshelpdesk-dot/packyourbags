@@ -1,0 +1,204 @@
+<%
+  const totalTrips = trips.length;
+  const totalItems = trips.reduce((count, trip) => {
+    return count + (trip.items ? trip.items.length : 0);
+  }, 0);
+
+  const today = new Date();
+
+  const futureTrips = trips.filter(trip =>
+    trip.startDate && new Date(trip.startDate) > today
+  );
+
+  const ongoingTrips = trips.filter(trip =>
+    trip.startDate && trip.endDate &&
+    new Date(trip.startDate) <= today &&
+    new Date(trip.endDate) >= today
+  );
+
+  const nextTrip = futureTrips.sort(
+    (a, b) => new Date(a.startDate) - new Date(b.startDate)
+  )[0];
+
+  const daysLeft = nextTrip
+    ? Math.ceil((new Date(nextTrip.startDate) - today) / (1000 * 60 * 60 * 24))
+    : null;
+%>
+
+<!-- ================= DASHBOARD HEADER ================= -->
+<div class="mb-5">
+  <h1 class="fw-bold mb-1">Your Travel Dashboard ✨</h1>
+  <p class="text-muted fs-5">
+    Plan smarter, pack better, travel stress-free.
+  </p>
+</div>
+
+<!-- ================= TOP DASHBOARD CARDS ================= -->
+<div class="row align-items-stretch mb-5">
+
+  <!-- OVERVIEW -->
+  <div class="col-md-4 mb-3">
+    <div class="card dashboard-card h-100">
+      <div class="card-body text-center">
+        <h6 class="text-uppercase text-muted mb-4 tracking-wide">
+          Overview
+        </h6>
+
+        <div class="d-flex justify-content-around">
+          <div>
+            <h2 class="fw-bold"><%= totalTrips %></h2>
+            <span class="text-muted small">Trips</span>
+          </div>
+
+          <div>
+            <h2 class="fw-bold"><%= totalItems %></h2>
+            <span class="text-muted small">Items</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEXT TRIP -->
+  <div class="col-md-5 mb-3">
+    <div class="card dashboard-card h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-muted mb-3 tracking-wide">
+          Next Trip
+        </h6>
+
+        <% if (nextTrip) { %>
+          <h5 class="fw-semibold mb-1"><%= nextTrip.tripName %></h5>
+
+          <p class="text-muted mb-3">
+            Starts in <strong><%= daysLeft %></strong> days
+          </p>
+
+          <a
+            href="/trips/<%= nextTrip._id %>"
+            class="btn btn-outline-primary btn-sm"
+          >
+            View Trip →
+          </a>
+        <% } else { %>
+          <p class="text-muted mb-0">
+            No upcoming trips planned
+          </p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE TRIP CTA -->
+  <div class="col-md-3 mb-3">
+    <div class="card dashboard-card h-100 d-flex align-items-center justify-content-center">
+      <a href="/trips/new" class="btn btn-primary btn-lg px-4">
+        + New Trip
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= QUICK START ================= -->
+<h4 class="mb-4">Quick Start Templates</h4>
+
+<div class="row mb-5">
+  <%
+    const templates = [
+      { key: "beach", label: "Beach", icon: "fa-umbrella-beach", color: "text-info" },
+      { key: "shopping", label: "Shopping", icon: "fa-bag-shopping", color: "text-warning" },
+      { key: "work", label: "Work", icon: "fa-briefcase", color: "text-primary" },
+      { key: "domestic", label: "Domestic", icon: "fa-train", color: "text-success" },
+      { key: "international", label: "International", icon: "fa-plane", color: "text-danger" },
+      { key: "gym", label: "Gym", icon: "fa-dumbbell", color: "text-secondary" }
+    ];
+  %>
+
+  <% templates.forEach(t => { %>
+    <div class="col-6 col-md-3 mb-4">
+      <a
+        href="/trips/new?template=<%= t.key %>"
+        class="text-decoration-none template-card"
+      >
+        <div class="card dashboard-card h-100 text-center p-4">
+          <div class="template-icon <%= t.color %>">
+            <i class="fa-solid <%= t.icon %>"></i>
+          </div>
+          <h6 class="mt-3 fw-semibold text-dark"><%= t.label %></h6>
+        </div>
+      </a>
+    </div>
+  <% }) %>
+</div>
+
+<!-- ================= ONGOING TRIPS ================= -->
+<h4 class="mb-4">Ongoing Trips</h4>
+
+<div class="row mb-5">
+  <% if (ongoingTrips.length === 0) { %>
+    <p class="text-muted">No ongoing trips</p>
+  <% } %>
+
+  <% ongoingTrips.forEach(trip => { %>
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card dashboard-card h-100">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-1"><%= trip.tripName %></h5>
+          <span class="badge bg-success mb-3">Ongoing</span>
+
+          <p class="text-muted">
+            <%= trip.startDate.toISOString().split("T")[0] %>
+            –
+            <%= trip.endDate.toISOString().split("T")[0] %>
+          </p>
+
+          <p class="mb-3">
+            <strong><%= trip.items.length %></strong> items packed
+          </p>
+
+          <a
+            href="/trips/<%= trip._id %>"
+            class="btn btn-outline-primary btn-sm"
+          >
+            View Trip
+          </a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<!-- ================= FUTURE TRIPS ================= -->
+<h4 class="mb-4">Future Trips</h4>
+
+<div class="row">
+  <% if (futureTrips.length === 0) { %>
+    <p class="text-muted">No future trips planned</p>
+  <% } %>
+
+  <% futureTrips.forEach(trip => { %>
+    <div class="col-md-4 mb-4">
+      <div class="card dashboard-card h-100">
+        <div class="card-body d-flex flex-column">
+          <h5 class="fw-semibold mb-1"><%= trip.tripName %></h5>
+
+          <p class="text-muted mb-4">
+            <%= trip.startDate.toISOString().split("T")[0] %>
+            –
+            <%= trip.endDate.toISOString().split("T")[0] %>
+          </p>
+
+          <div class="mt-auto">
+            <a
+              href="/trips/<%= trip._id %>"
+              class="btn btn-outline-primary btn-sm"
+            >
+              View
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>

@@ -1,0 +1,217 @@
+<%
+  const prefilledItems = prefillItems || [];
+%>
+
+<div class="container mt-5">
+
+  <!-- PAGE HEADER -->
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">Create a New Trip</h2>
+    <p class="text-muted mb-0">
+      Set up your trip details and packing checklist
+    </p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card shadow-sm border-0 p-4">
+
+    <form method="POST" action="/trips" class="needs-validation" novalidate>
+
+      <!-- ================= TRIP DETAILS ================= -->
+      <h5 class="fw-semibold mb-3">Trip Details</h5>
+
+      <!-- Trip Name -->
+      <div class="mb-3">
+        <label class="form-label">Trip Name</label>
+        <input
+          type="text"
+          name="trip[tripName]"
+          class="form-control"
+          required
+          pattern="^[A-Za-z\\s]{3,}$"
+          placeholder="e.g. Goa Vacation"
+        >
+        <div class="invalid-feedback">
+          Trip name must contain only letters and be at least 3 characters.
+        </div>
+      </div>
+
+      <!-- Trip Type -->
+      <div class="mb-3">
+        <label class="form-label">Trip Type</label>
+        <select
+          name="trip[tripType]"
+          class="form-select"
+          required
+        >
+          <option value="">Select trip type</option>
+          <option value="one-time" <%= tripType === "one-time" ? "selected" : "" %>>
+            One-time
+          </option>
+          <option value="weekly" <%= tripType === "weekly" ? "selected" : "" %>>
+            Weekly
+          </option>
+          <option value="monthly" <%= tripType === "monthly" ? "selected" : "" %>>
+            Monthly
+          </option>
+          <option value="yearly" <%= tripType === "yearly" ? "selected" : "" %>>
+            Yearly
+          </option>
+        </select>
+        <div class="invalid-feedback">
+          Please select a trip type.
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="mb-4">
+        <label class="form-label">Location</label>
+        <input
+          type="text"
+          name="trip[location]"
+          class="form-control"
+          placeholder="e.g. Goa, India"
+          required
+          pattern="^[A-Za-z\\s,]{3,}$"
+        >
+        <div class="invalid-feedback">
+          Location should contain only letters and commas.
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <!-- ================= PACKING ITEMS ================= -->
+      <h5 class="fw-semibold mb-3">Packing Checklist</h5>
+      <p class="text-muted small mb-3">
+        Select items you want to pack for this trip
+      </p>
+
+      <!-- INVENTORY ITEMS -->
+      <div class="row mb-4">
+        <% inventory.forEach(item => { %>
+          <div class="col-md-6 col-lg-4 mb-2">
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                name="trip[items]"
+                value="<%= item.name %>"
+                <%= prefilledItems.includes(item.name) ? "checked" : "" %>
+              >
+              <label class="form-check-label">
+                <%= item.name %>
+              </label>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- TEMPLATE-ONLY ITEMS -->
+      <% if (prefilledItems.length > 0) { %>
+        <div class="mb-4">
+          <label class="form-label">
+            Suggested Items <span class="text-muted">(from template)</span>
+          </label>
+
+          <% prefilledItems.forEach(item => { %>
+            <% if (!inventory.some(i => i.name === item)) { %>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="trip[items]"
+                  value="<%= item %>"
+                  checked
+                >
+                <label class="form-check-label">
+                  <%= item %>
+                </label>
+              </div>
+            <% } %>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <hr class="my-4">
+
+      <!-- ================= DATES ================= -->
+      <h5 class="fw-semibold mb-3">Travel Dates</h5>
+
+      <div class="row">
+        <!-- Start Date -->
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Start Date</label>
+          <input
+            type="date"
+            name="trip[startDate]"
+            class="form-control"
+            required
+          >
+          <div class="invalid-feedback">
+            Please select a start date.
+          </div>
+        </div>
+
+        <!-- End Date -->
+        <div class="col-md-6 mb-3">
+          <label class="form-label">End Date</label>
+          <input
+            type="date"
+            name="trip[endDate]"
+            class="form-control"
+            required
+          >
+          <div class="invalid-feedback">
+            Please select an end date.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ACTIONS ================= -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/trips" class="btn btn-outline-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-success">
+          Create Trip
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- ================= VALIDATION SCRIPT (UNCHANGED) ================= -->
+<script>
+  (() => {
+    'use strict';
+
+    const form = document.querySelector('.needs-validation');
+    const inputs = form.querySelectorAll('input, select');
+
+    inputs.forEach(input => {
+      input.addEventListener('blur', () => {
+        if (!input.checkValidity()) {
+          input.classList.add('is-invalid');
+          input.classList.remove('is-valid');
+        } else {
+          input.classList.remove('is-invalid');
+          input.classList.add('is-valid');
+        }
+      });
+
+      input.addEventListener('change', () => {
+        input.dispatchEvent(new Event('blur'));
+      });
+    });
+
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    });
+  })();
+</script>
