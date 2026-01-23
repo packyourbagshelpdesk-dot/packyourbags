@@ -1,15 +1,15 @@
 const nodemailer = require("nodemailer");
 
 // =======================
-// SMTP TRANSPORTER
+// SMTP TRANSPORTER (BREVO)
 // =======================
 const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,          // smtp.gmail.com
-  port: Number(process.env.EMAIL_PORT),  // 587
-  secure: false,                         // TLS
+  host: process.env.SMTP_HOST,              // smtp-relay.brevo.com
+  port: Number(process.env.SMTP_PORT) || 587,
+  secure: false,                            // TLS
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS         // Gmail App Password
+    user: process.env.SMTP_USER,            // a0b596001@smtp-brevo.com
+    pass: process.env.SMTP_PASS             // Brevo SMTP key
   },
   connectionTimeout: 10000,
   greetingTimeout: 10000,
@@ -21,9 +21,9 @@ const transporter = nodemailer.createTransport({
 // =======================
 transporter.verify((err) => {
   if (err) {
-    console.error("❌ SMTP NOT READY:", err.message);
+    console.error("❌ SMTP NOT READY (Brevo):", err.message);
   } else {
-    console.log("✅ SMTP READY");
+    console.log("✅ SMTP READY (Brevo)");
   }
 });
 
@@ -33,7 +33,7 @@ transporter.verify((err) => {
 const sendEmail = async ({ to, subject, html }) => {
   try {
     const info = await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
+      from: `"Pack Your Bags" <packyourbagshelpdesk@gmail.com>`,
       to,
       subject,
       html
