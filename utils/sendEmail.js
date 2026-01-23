@@ -1,49 +1,48 @@
-const nodemailer = require("nodemailer");
+const axios = require("axios");
 
 // =======================
-// SMTP TRANSPORTER (BREVO)
+// BREVO CONFIG
 // =======================
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,              // smtp-relay.brevo.com
-  port: 465,
-  secure: true,                            // TLS
-  auth: {
-    user: process.env.SMTP_USER,            // a0b596001@smtp-brevo.com
-    pass: process.env.SMTP_PASS             // Brevo SMTP key
-  },
-  connectionTimeout: 10000,
-  greetingTimeout: 10000,
-  socketTimeout: 10000
-});
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+const BREVO_API_KEY = process.env.BREVO_API_KEY; // REQUIRED
 
-// =======================
-// VERIFY SMTP (ON BOOT)
-// =======================
-transporter.verify((err) => {
-  if (err) {
-    console.error("❌ SMTP NOT READY (Brevo):", err.message);
-  } else {
-    console.log("✅ SMTP READY (Brevo)");
-  }
-});
+if (!BREVO_API_KEY) {
+  console.error("❌ BREVO_API_KEY is missing");
+}
 
 // =======================
 // CORE EMAIL SENDER
 // =======================
 const sendEmail = async ({ to, subject, html }) => {
   try {
-    const info = await transporter.sendMail({
-      from: `"Pack Your Bags" <packyourbagshelpdesk@gmail.com>`,
-      to,
-      subject,
-      html
-    });
+    const response = await axios.post(
+      BREVO_API_URL,
+      {
+        sender: {
+          name: "Pack Your Bags",
+          email: "packyourbagshelpdesk@gmail.com" // VERIFIED SENDER
+        },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html
+      },
+      {
+        headers: {
+          "api-key": BREVO_API_KEY,
+          "Content-Type": "application/json"
+        },
+        timeout: 15000
+      }
+    );
 
-    console.log("📧 Email sent:", info.messageId);
+    console.log("📧 Email sent via Brevo API:", response.data.messageId);
     return true;
   } catch (err) {
-    console.error("📛 Email failed:", err.message);
-    return false; // never throw in prod
+    console.error(
+      "📛 Email failed (Brevo API):",
+      err.response?.data || err.message
+    );
+    return false;
   }
 };
 
@@ -70,7 +69,7 @@ const sendResetPasswordEmail = async (email, link) => {
     html: `
       <h2>Password Reset</h2>
       <p>Click the link below to reset your password:</p>
-      <a href="${link}">Reset Password</a>
+      <a href="${link}">${link}</a>
       <p>This link expires in 15 minutes.</p>
     `
   });
