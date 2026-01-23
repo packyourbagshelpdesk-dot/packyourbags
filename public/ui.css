@@ -255,14 +255,20 @@ hr {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.badge {
-  width: 26px;
-  height: 26px;
+/* ===== Status / Verified Badge ===== */
+.status-badge {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  min-width: 90px;
+  text-align: center;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+  gap: 0.25rem;
 }
+
 
 .progress {
   border-radius: 10px;
@@ -412,4 +418,32 @@ button.btn {
   min-width: 90px;
   text-align: center;
   white-space: nowrap;
+}
+
+/* ===== Verified / Unverified Badge ===== */
+.status-badge {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  min-width: 90px;
+  text-align: center;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Verified */
+.badge-verified {
+  background-color: #e6f4ea;
+  color: #1e7e34;
+  border: 1px solid #b7dfc3;
+}
+
+/* Not Verified */
+.badge-unverified {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
 }

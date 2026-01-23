@@ -10,12 +10,28 @@
         →
         <%= trip.endDate ? trip.endDate.toDateString() : "No end date" %>
       </p>
+
+      <% if (trip.location) { %>
+        <p class="text-muted mt-1 mb-0">
+          <i class="fa-solid fa-location-dot me-1"></i>
+          <%= trip.location %>
+        </p>
+      <% } %>
     </div>
 
     <a href="/trips/<%= trip._id %>/edit" class="btn btn-outline-primary">
       Edit Trip
     </a>
   </div>
+
+  <!-- ================= MAP ================= -->
+  <% if (trip.lat && trip.lng) { %>
+    <div
+      id="map"
+      class="mb-4"
+      style="height: 300px; border-radius: 8px;"
+    ></div>
+  <% } %>
 
   <!-- ================= PROGRESS ================= -->
   <%
@@ -34,7 +50,11 @@
       <div class="progress" style="height: 8px;">
         <div
           class="progress-bar bg-success"
-          style="width: <%= percent %>%">
+          role="progressbar"
+          style="width: <%= percent %>%"
+          aria-valuenow="<%= percent %>"
+          aria-valuemin="0"
+          aria-valuemax="100">
         </div>
       </div>
     </div>
@@ -67,15 +87,11 @@
               method="POST"
               action="/trips/<%= trip._id %>/items/<%= item._id %>?_method=PATCH"
             >
-              <% if (item.packed) { %>
-                <button class="btn btn-sm btn-outline-success">
-                  Packed
-                </button>
-              <% } else { %>
-                <button class="btn btn-sm btn-outline-secondary">
-                  Mark as packed
-                </button>
-              <% } %>
+              <button
+                type="submit"
+                class="btn btn-sm <%= item.packed ? 'btn-outline-success' : 'btn-outline-secondary' %>">
+                <%= item.packed ? 'Packed' : 'Mark as packed' %>
+              </button>
             </form>
 
           </li>
@@ -101,7 +117,7 @@
       method="POST"
       action="/trips/<%= trip._id %>?_method=DELETE"
     >
-      <button class="btn btn-outline-danger">
+      <button type="submit" class="btn btn-outline-danger">
         Delete Trip
       </button>
     </form>
@@ -109,3 +125,16 @@
   </div>
 
 </div>
+
+<!-- ================= MAP SCRIPT ================= -->
+<% if (trip.lat && trip.lng) { %>
+<script>
+  const map = L.map("map").setView([<%= trip.lat %>, <%= trip.lng %>], 12);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap contributors"
+  }).addTo(map);
+
+  L.marker([<%= trip.lat %>, <%= trip.lng %>]).addTo(map);
+</script>
+<% } %>

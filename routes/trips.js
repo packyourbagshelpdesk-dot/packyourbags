@@ -40,21 +40,18 @@ const validateTrip = (req, res, next) => {
 // ---------------- ROUTES ----------------
 
 // INDEX — user-specific
-// INDEX — search + filters
 router.get("/", isLoggedIn, wrapAsync(async (req, res) => {
   const { search, status } = req.query;
 
   const query = { owner: req.user._id };
   const today = new Date();
 
-  // 🔍 SEARCH (by trip name)
   if (search) {
     query.tripName = { $regex: search, $options: "i" };
   }
 
   let trips = await Trip.find(query);
 
-  // 🎯 FILTER BY STATUS
   if (status === "ongoing") {
     trips = trips.filter(trip =>
       trip.startDate &&
@@ -79,12 +76,11 @@ router.get("/", isLoggedIn, wrapAsync(async (req, res) => {
   res.render("trips/index", {
     trips,
     weather: null,
-    query: req.query   // 🔑 needed to keep filters selected
+    query: req.query
   });
 }));
 
-
-// NEW — supports templates
+// NEW
 router.get("/new", isLoggedIn, wrapAsync(async (req, res) => {
   const { template } = req.query;
 
@@ -105,9 +101,15 @@ router.get("/new", isLoggedIn, wrapAsync(async (req, res) => {
   });
 }));
 
-// CREATE — attach owner
+// CREATE
 router.post("/", isLoggedIn, validateTrip, wrapAsync(async (req, res) => {
   const tripData = req.body.trip;
+
+  /* ================= LOCATION FIX ================= */
+  tripData.location = tripData.location?.trim();
+  tripData.lat = Number(tripData.lat);
+  tripData.lng = Number(tripData.lng);
+  /* ================================================= */
 
   if (tripData.items) {
     tripData.items = Array.isArray(tripData.items)
@@ -118,19 +120,42 @@ router.post("/", isLoggedIn, validateTrip, wrapAsync(async (req, res) => {
         }));
   }
 
-  tripData.owner = req.user._id; // 🔑 required
+  tripData.owner = req.user._id;
 
   await Trip.create(tripData);
   req.flash("success", "Trip created successfully!");
   res.redirect("/trips");
 }));
 
-// SHOW — only owner can view
+// SHOW
 router.get("/:id", isLoggedIn, isTripOwner, wrapAsync(async (req, res) => {
   const trip = await Trip.findById(req.params.id);
   if (!trip) throw new ExpressError("Trip not found", 404);
   res.render("trips/show", { trip });
 }));
+
+// TOGGLE PACKED
+router.patch(
+  "/:tripId/items/:itemId",
+  isLoggedIn,
+  wrapAsync(async (req, res) => {
+    const { tripId, itemId } = req.params;
+
+    const trip = await Trip.findById(tripId);
+
+    if (!trip || !trip.owner.equals(req.user._id)) {
+      throw new ExpressError("Unauthorized", 403);
+    }
+
+    const item = trip.items.id(itemId);
+    if (!item) throw new ExpressError("Item not found", 404);
+
+    item.packed = !item.packed;
+    await trip.save();
+
+    res.redirect(`/trips/${tripId}`);
+  })
+);
 
 // EDIT
 router.get("/:id/edit", isLoggedIn, isTripOwner, wrapAsync(async (req, res) => {
@@ -147,6 +172,12 @@ router.put("/:id",
   wrapAsync(async (req, res) => {
 
     const tripData = req.body.trip;
+
+    /* ================= LOCATION FIX ================= */
+    tripData.location = tripData.location?.trim();
+    tripData.lat = Number(tripData.lat);
+    tripData.lng = Number(tripData.lng);
+    /* ================================================= */
 
     if (tripData.items) {
       tripData.items = Array.isArray(tripData.items)
@@ -174,7 +205,7 @@ router.delete("/:id",
   })
 );
 
-// CLONE — preserve owner
+// CLONE
 router.post("/:id/clone",
   isLoggedIn,
   isTripOwner,

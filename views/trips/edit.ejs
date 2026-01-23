@@ -18,7 +18,7 @@
       novalidate
     >
 
-      <!-- ================= BASIC DETAILS ================= -->
+      <!-- ================= TRIP DETAILS ================= -->
       <h5 class="mb-3 fw-semibold">Trip Details</h5>
 
       <!-- Trip Name -->
@@ -30,7 +30,7 @@
           value="<%= trip.tripName %>"
           class="form-control"
           required
-          pattern="^[A-Za-z\s]{3,}$"
+          pattern="^[A-Za-z\\s]{3,}$"
         >
         <div class="invalid-feedback">
           Trip name must contain only letters and be at least 3 characters.
@@ -40,45 +40,46 @@
       <!-- Trip Type -->
       <div class="mb-3">
         <label class="form-label">Trip Type</label>
-        <select
-          name="trip[tripType]"
-          class="form-select"
-          required
-        >
-          <option value="one-time" <%= trip.tripType === "one-time" ? "selected" : "" %>>
-            One-time
-          </option>
-          <option value="weekly" <%= trip.tripType === "weekly" ? "selected" : "" %>>
-            Weekly
-          </option>
-          <option value="monthly" <%= trip.tripType === "monthly" ? "selected" : "" %>>
-            Monthly
-          </option>
-          <option value="yearly" <%= trip.tripType === "yearly" ? "selected" : "" %>>
-            Yearly
-          </option>
+        <select name="trip[tripType]" class="form-select" required>
+          <option value="one-time" <%= trip.tripType === "one-time" ? "selected" : "" %>>One-time</option>
+          <option value="weekly" <%= trip.tripType === "weekly" ? "selected" : "" %>>Weekly</option>
+          <option value="monthly" <%= trip.tripType === "monthly" ? "selected" : "" %>>Monthly</option>
+          <option value="yearly" <%= trip.tripType === "yearly" ? "selected" : "" %>>Yearly</option>
         </select>
-        <div class="invalid-feedback">
-          Please select a trip type.
-        </div>
       </div>
 
-      <!-- Location -->
-      <div class="mb-4">
+      <!-- ================= LOCATION ================= -->
+      <div class="mb-3 position-relative">
         <label class="form-label">Location</label>
         <input
           type="text"
+          id="location"
           name="trip[location]"
           value="<%= trip.location || '' %>"
           class="form-control"
-          placeholder="e.g. Goa, India"
+          placeholder="Search city or place"
+          autocomplete="off"
           required
-          pattern="^[A-Za-z\s,]{3,}$"
         >
+
+        <!-- Coordinates -->
+        <input type="hidden" id="lat" name="trip[lat]" value="<%= trip.lat || '' %>">
+        <input type="hidden" id="lng" name="trip[lng]" value="<%= trip.lng || '' %>">
+
+        <!-- Suggestions -->
+        <div
+          id="locationSuggestions"
+          class="list-group position-absolute w-100"
+          style="z-index: 1000;"
+        ></div>
+
         <div class="invalid-feedback">
-          Location should contain only letters and commas.
+          Please select a valid location.
         </div>
       </div>
+
+      <!-- Map -->
+      <div id="map" class="mb-4" style="height: 300px; border-radius: 8px;"></div>
 
       <hr class="my-4">
 
@@ -86,34 +87,28 @@
       <h5 class="mb-3 fw-semibold">Travel Dates</h5>
 
       <div class="row">
-        <!-- Start Date -->
         <div class="col-md-6 mb-3">
           <label class="form-label">Start Date</label>
           <input
             type="date"
+            id="startDate"
             name="trip[startDate]"
             value="<%= trip.startDate ? trip.startDate.toISOString().split('T')[0] : '' %>"
             class="form-control"
             required
           >
-          <div class="invalid-feedback">
-            Please select a start date.
-          </div>
         </div>
 
-        <!-- End Date -->
         <div class="col-md-6 mb-3">
           <label class="form-label">End Date</label>
           <input
             type="date"
+            id="endDate"
             name="trip[endDate]"
             value="<%= trip.endDate ? trip.endDate.toISOString().split('T')[0] : '' %>"
             class="form-control"
             required
           >
-          <div class="invalid-feedback">
-            Please select an end date.
-          </div>
         </div>
       </div>
 
@@ -123,7 +118,6 @@
       <h5 class="mb-3 fw-semibold">Packing Items</h5>
 
       <div class="mb-4">
-        <label class="form-label">Items (comma separated)</label>
         <input
           type="text"
           name="trip[items]"
@@ -131,9 +125,6 @@
           class="form-control"
           placeholder="Shirts, Charger, Shoes"
         >
-        <small class="text-muted">
-          These will be converted into individual checklist items
-        </small>
       </div>
 
       <!-- ================= ACTIONS ================= -->
@@ -150,36 +141,89 @@
   </div>
 </div>
 
-<!-- ================= VALIDATION SCRIPT (UNCHANGED LOGIC) ================= -->
+<!-- ================= JS ================= -->
 <script>
-  (() => {
-    'use strict';
+document.addEventListener("DOMContentLoaded", () => {
 
-    const form = document.querySelector('.needs-validation');
-    const inputs = form.querySelectorAll('input, select');
+  const locationInput = document.getElementById("location");
+  const latInput = document.getElementById("lat");
+  const lngInput = document.getElementById("lng");
+  const suggestionsBox = document.getElementById("locationSuggestions");
 
-    inputs.forEach(input => {
-      input.addEventListener('blur', () => {
-        if (!input.checkValidity()) {
-          input.classList.add('is-invalid');
-          input.classList.remove('is-valid');
-        } else {
-          input.classList.remove('is-invalid');
-          input.classList.add('is-valid');
-        }
+  const defaultLat = latInput.value || 20.5937;
+  const defaultLng = lngInput.value || 78.9629;
+
+  const map = L.map("map").setView([defaultLat, defaultLng], latInput.value ? 12 : 5);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap contributors"
+  }).addTo(map);
+
+  let marker;
+  if (latInput.value && lngInput.value) {
+    marker = L.marker([latInput.value, lngInput.value]).addTo(map);
+  }
+
+  let debounceTimer;
+
+  async function fetchSuggestions(query) {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`
+    );
+    return res.json();
+  }
+
+  locationInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    const query = locationInput.value.trim();
+
+    suggestionsBox.innerHTML = "";
+    latInput.value = "";
+    lngInput.value = "";
+
+    if (query.length < 2) return;
+
+    debounceTimer = setTimeout(async () => {
+      const results = await fetchSuggestions(query);
+      suggestionsBox.innerHTML = "";
+
+      results.forEach(place => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "list-group-item list-group-item-action";
+        item.textContent = place.display_name;
+
+        item.addEventListener("click", () => {
+          locationInput.value = place.display_name;
+          latInput.value = place.lat;
+          lngInput.value = place.lon;
+
+          if (marker) map.removeLayer(marker);
+          marker = L.marker([place.lat, place.lon]).addTo(map);
+          map.setView([place.lat, place.lon], 12);
+
+          suggestionsBox.innerHTML = "";
+          locationInput.classList.add("is-valid");
+        });
+
+        suggestionsBox.appendChild(item);
       });
+    }, 300);
+  });
 
-      input.addEventListener('change', () => {
-        input.dispatchEvent(new Event('blur'));
-      });
-    });
+  document.addEventListener("click", e => {
+    if (!suggestionsBox.contains(e.target) && e.target !== locationInput) {
+      suggestionsBox.innerHTML = "";
+    }
+  });
 
-    form.addEventListener('submit', event => {
-      if (!form.checkValidity()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      form.classList.add('was-validated');
-    });
-  })();
+  const form = document.querySelector(".needs-validation");
+  form.addEventListener("submit", e => {
+    if (!form.checkValidity() || !latInput.value) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    form.classList.add("was-validated");
+  });
+});
 </script>

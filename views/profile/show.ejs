@@ -19,16 +19,22 @@
           <%= user.displayName || user.username || "User" %>
         </h4>
 
-        <div class="text-muted mb-2 d-flex align-items-center gap-2">
+        <!-- Email + Verification -->
+        <div class="text-muted mb-2 d-flex align-items-center gap-2 flex-wrap">
           <span><%= user.email %></span>
 
           <% if (user.isVerified) { %>
-            <span class="badge bg-success">Verified</span>
+            <span class="status-badge badge-verified">
+              <i class="fa-solid fa-circle-check me-1"></i> Verified
+            </span>
           <% } else { %>
-            <span class="badge bg-warning text-dark">Not Verified</span>
+            <span class="status-badge badge-unverified">
+              <i class="fa-solid fa-circle-xmark me-1"></i> Not Verified
+            </span>
           <% } %>
         </div>
 
+        <!-- Actions -->
         <div class="d-flex gap-2 flex-wrap">
           <a href="/profile/edit" class="btn btn-outline-primary btn-sm">
             Edit Profile
@@ -80,7 +86,6 @@
             <div class="fw-semibold">
               <%= trip.tripName %>
             </div>
-
             <div class="text-muted small">
               <%= trip.location || "No location specified" %>
             </div>
