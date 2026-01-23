@@ -1,5 +1,9 @@
 const Joi = require("joi");
 
+// Normalize "today" (midnight)
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
 module.exports.tripSchema = Joi.object({
   trip: Joi.object({
     tripName: Joi.string()
@@ -8,14 +12,14 @@ module.exports.tripSchema = Joi.object({
       .required()
       .messages({
         "string.empty": "Trip name is required",
-        "string.min": "Trip name must be at least 3 characters long"
+        "string.min": "Trip name must be at least 3 characters"
       }),
 
     tripType: Joi.string()
       .valid("one-time", "weekly", "monthly", "yearly")
       .required()
       .messages({
-        "any.only": "Invalid trip type selected",
+        "any.only": "Invalid trip type",
         "any.required": "Trip type is required"
       }),
 
@@ -27,21 +31,41 @@ module.exports.tripSchema = Joi.object({
         "string.empty": "Location is required"
       }),
 
-    startDate: Joi.date()
+    // 🌍 Coordinates (must exist & be valid)
+    lat: Joi.number()
+      .min(-90)
+      .max(90)
       .required()
       .messages({
-        "date.base": "Start date must be a valid date",
+        "number.base": "Latitude must be a number"
+      }),
+
+    lng: Joi.number()
+      .min(-180)
+      .max(180)
+      .required()
+      .messages({
+        "number.base": "Longitude must be a number"
+      }),
+
+    // 📅 Dates
+    startDate: Joi.date()
+      .min(today)
+      .required()
+      .messages({
+        "date.min": "Start date cannot be in the past",
         "any.required": "Start date is required"
       }),
 
     endDate: Joi.date()
-      .greater(Joi.ref("startDate")) // ✅ FIXED HERE
+      .min(Joi.ref("startDate"))
       .required()
       .messages({
-        "date.greater": "End date must be after start date",
+        "date.min": "End date must be after start date",
         "any.required": "End date is required"
       }),
 
+    // 📦 Items
     items: Joi.alternatives().try(
       Joi.array().items(Joi.string().trim()),
       Joi.string().allow("")

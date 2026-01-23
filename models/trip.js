@@ -3,26 +3,55 @@ const mongoose = require("mongoose");
 const tripSchema = new mongoose.Schema({
   tripName: {
     type: String,
+    required: true,
+    trim: true
+  },
+
+  tripType: {
+    type: String,
+    enum: ["one-time", "weekly", "monthly", "yearly"],
     required: true
   },
-  tripType: String,
-  frequency: {
-    type: String,
-    enum: ["one-time", "weekly", "monthly", "yearly"]
+
+  startDate: {
+    type: Date,
+    required: true
   },
-  startDate: Date,
-  endDate: Date,
+
+  endDate: {
+    type: Date,
+    required: true
+  },
+
   reminderDate: Date,
 
   location: {
-    type: String
+    type: String,
+    required: true,
+    trim: true
+  },
+
+  // 🌍 Coordinates (used by map, weather, future features)
+  lat: {
+    type: Number,
+    required: true,
+    min: -90,
+    max: 90
+  },
+
+  lng: {
+    type: Number,
+    required: true,
+    min: -180,
+    max: 180
   },
 
   items: [
     {
       name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
       },
       packed: {
         type: Boolean,
@@ -31,15 +60,15 @@ const tripSchema = new mongoose.Schema({
     }
   ],
 
-  // 🔑 USER OWNERSHIP (MANDATORY)
+  // 🔑 Ownership
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true
   }
-});
+}, { timestamps: true });
 
-// ✅ Virtual: count of packed items
+// ✅ Virtual: packed items count
 tripSchema.virtual("packedCount").get(function () {
   return this.items.filter(item => item.packed).length;
 });
