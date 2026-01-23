@@ -3,26 +3,40 @@ const mongoose = require("mongoose");
 const tripSchema = new mongoose.Schema({
   tripName: {
     type: String,
+    required: true,
+    trim: true
+  },
+
+  tripType: {
+    type: String,
+    enum: ["one-time", "weekly", "monthly", "yearly"],
     required: true
   },
-  tripType: String,
-  frequency: {
-    type: String,
-    enum: ["one-time", "weekly", "monthly", "yearly"]
+
+  startDate: {
+    type: Date,
+    required: true
   },
-  startDate: Date,
-  endDate: Date,
+
+  endDate: {
+    type: Date,
+    required: true
+  },
+
   reminderDate: Date,
 
   location: {
-    type: String
+    type: String,
+    required: true,
+    trim: true
   },
 
   items: [
     {
       name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
       },
       packed: {
         type: Boolean,
@@ -31,13 +45,30 @@ const tripSchema = new mongoose.Schema({
     }
   ],
 
-  // 🔑 USER OWNERSHIP (MANDATORY)
+  // 🔑 USER OWNERSHIP
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true
   }
 });
+
+/* ================= DATE VALIDATION (PRODUCTION SAFE) ================= */
+tripSchema.pre("validate", function (next) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (this.startDate < today) {
+    return next(new Error("Start date cannot be in the past"));
+  }
+
+  if (this.endDate < this.startDate) {
+    return next(new Error("End date cannot be before start date"));
+  }
+
+  next();
+});
+/* ===================================================================== */
 
 // ✅ Virtual: count of packed items
 tripSchema.virtual("packedCount").get(function () {
